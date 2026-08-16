@@ -1,103 +1,227 @@
-# AttendX — Flask edition
+# AttendX — Face Recognition Attendance System
 
-A full working face-recognition attendance web app: Flask backend, MySQL
-database, real webcam-based enrollment and recognition (OpenCV Haar cascade
-+ LBPH — no dlib build step), login-gated admin console, and the misty-blue
-glass-card interface from the design mockups, with scroll/hover/state
-animations throughout.
+AttendX is an AI-powered attendance management system that uses **face recognition** to automatically identify registered individuals and record their attendance.
 
-## Quick start (SQLite, zero setup)
+The system provides a web-based interface for managing people, scanning faces, viewing attendance logs, and configuring attendance settings.
+
+## Features
+
+* 🔐 User authentication and login
+* 👤 Person enrollment and management
+* 📷 Computer webcam support
+* 📱 Phone/IP camera support
+* 🤖 AI-based face recognition using InsightFace
+* 🧠 CNN-based 512-dimensional face embeddings
+* ✅ Automatic attendance marking
+* 📊 Attendance status and confidence score
+* 📅 Daily attendance records
+* 📋 Attendance logs
+* ⚙️ Attendance and system settings
+* 📈 Attendance prediction using machine learning
+* 📱 Responsive interface for different screen sizes
+
+## Technology Stack
+
+### Frontend
+
+* HTML5
+* CSS3
+* JavaScript
+* Jinja2 Templates
+
+### Backend
+
+* Python
+* Flask
+* Flask-SQLAlchemy
+* Flask-Login
+
+### AI / Machine Learning
+
+* InsightFace
+* OpenCV
+* NumPy
+* Scikit-learn
+* CNN-based face embeddings
+* Cosine similarity
+
+### Database
+
+* SQLite / SQL database
+* SQLAlchemy ORM
+
+## How Face Recognition Works
+
+AttendX follows these steps:
+
+1. A person is enrolled in the system.
+2. Face samples are captured and converted into face embeddings.
+3. The embeddings are stored in the database.
+4. During live scanning, a camera captures the person's face.
+5. InsightFace detects the face and generates a 512-dimensional embedding.
+6. The live embedding is compared with stored embeddings using cosine similarity.
+7. The system selects the best matching person.
+8. A similarity threshold is applied to prevent low-confidence matches.
+9. If the match is accepted, attendance is automatically recorded.
+10. The attendance result is displayed on the dashboard.
+
+## Camera Support
+
+AttendX supports two camera options:
+
+### Computer Camera
+
+Uses the computer's built-in or connected webcam through the browser.
+
+### Phone / IP Camera
+
+A phone can be used as an IP camera and streamed to AttendX over the local network.
+
+The camera source can be selected directly from the Live Scan page.
+
+## Project Structure
+
+```text
+AttendX/
+│
+├── app.py
+├── config.py
+├── extensions.py
+├── models.py
+├── recognition.py
+├── requirements.txt
+├── schema.sql
+│
+├── blueprints/
+│   ├── auth.py
+│   ├── dashboard.py
+│   ├── logs.py
+│   ├── people.py
+│   ├── scan.py
+│   └── settings.py
+│
+├── dataset/
+│   └── Attendance_Prediction.csv
+│
+├── ml/
+│   ├── attendance_model.pkl
+│   ├── predict_attendance.py
+│   └── train_attendance.py
+│
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── enroll.js
+│       ├── main.js
+│       └── scan.js
+│
+└── templates/
+    ├── base.html
+    ├── dashboard.html
+    ├── login.html
+    ├── logs.html
+    ├── people.html
+    ├── profile.html
+    ├── scan.html
+    ├── settings.html
+    └── signup.html
 ```
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Mahak15-tech/AttendX-Face-Recognition-Attendance-System.git
+cd AttendX-Face-Recognition-Attendance-System
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the environment
+
+Windows:
+
+```bash
+.venv\Scripts\activate
+```
+
+### 4. Install dependencies
+
+```bash
 pip install -r requirements.txt
+```
+
+### 5. Configure environment variables
+
+Create a `.env` file based on `.env.example` and add the required configuration.
+
+### 6. Run the application
+
+```bash
 python app.py
 ```
-Open http://localhost:5000 — sign in with `admin@attendx.app` / `attendx123`
-(change this after logging in; there's no "change password" UI yet, so for
-now update it directly in the DB or via a quick Python shell using
-`AdminUser.set_password`). This mode uses a local SQLite file so you can
-run and test everything immediately, no MySQL install required.
 
-## Switching to MySQL
-1. Install MySQL locally (or use one you already have).
-2. Create a `.env` file (copy `.env.example`) with your credentials:
-   ```
-   DB_HOST=localhost
-   DB_PORT=3306
-   DB_USER=root
-   DB_PASSWORD=yourpassword
-   DB_NAME=attendx
-   ```
-3. Either let the app create tables automatically (`db.create_all()` runs
-   on first launch), or run `schema.sql` yourself first if you'd rather
-   control the schema directly:
-   ```
-   mysql -u root -p < schema.sql
-   ```
-4. Run `python app.py` as before — it now talks to MySQL instead of SQLite.
+Open the application in your browser using the local address displayed by Flask.
 
-## How to use it
-1. **People** → fill in ID / name / department → start the camera →
-   "Add sample" 2–3 times from different angles → "Save & train". This
-   trains a fresh LBPH model from every enrolled person's saved samples.
-2. **Live scan** → start the camera. It captures a frame every ~2.8s and
-   checks it against the trained model; on a confident match it marks the
-   person present for the day (once per day) and shows a result card.
-3. **Dashboard** — today's present/absent/late/enrolled counts, a real
-   7-day trend, and a recent-activity feed, all computed from the
-   `attendance_logs` table.
-4. **Logs** — filter by department/status/date range, export CSV.
-5. **Settings** — recognition sensitivity, late-arrival cutoff, camera
-   source, and notification toggles, persisted to the `settings` table.
+## Recognition Configuration
 
-## Project structure
-```
-app.py                 Flask app factory, blueprint registration, default admin
-config.py               DB config (MySQL via env vars, SQLite fallback)
-extensions.py            db / login_manager instances
-models.py                AdminUser, Person, AttendanceLog, Settings
-recognition.py           face detection (Haar) + recognition (LBPH)
-schema.sql                manual MySQL schema, optional
-blueprints/
-  auth.py                 /login /logout
-  dashboard.py              /
-  scan.py                    /scan  +  /scan/recognize (JSON API)
-  people.py                   /people  +  enroll/sample, enroll/save, delete
-  logs.py                      /logs  +  /logs/export
-  settings.py                   /settings
-templates/                base.html + one template per page
-static/css/style.css       design system + animations
-static/js/                 main.js (scroll reveal), scan.js, enroll.js
-instance/faces/            saved face samples per person (created at runtime)
-instance/model/            trained LBPH model (created at runtime)
+The face recognition system uses cosine similarity to compare live face embeddings with enrolled embeddings.
+
+The recognition threshold can be adjusted in the scanning configuration depending on camera quality, lighting, and recognition requirements.
+
+A higher threshold provides stricter matching, while a lower threshold allows more matches but may increase the possibility of false positives.
+
+## Camera Requirements
+
+For reliable recognition:
+
+* Use good lighting.
+* Keep the face clearly visible.
+* Avoid excessive movement.
+* Keep the camera at a reasonable distance.
+* Enroll multiple face samples when possible.
+* Make sure the phone/IP camera and computer are connected to the same local network when using an IP camera.
+
+## Security Notes
+
+Do not commit sensitive files such as:
+
+```text
+.env
+*.db
+.venv/
+venv/
 ```
 
-## Design & animation notes
-- Palette: `#194569 #5F84A2 #91AEC4 #B7C0E1 #CADEEB #E9EEF4`. Type: Fraunces
-  (headings), Inter (body/UI), JetBrains Mono (data/timestamps).
-- Animated ambient background (slow drifting blurred gradient), page
-  fade-in on load, scroll-reveal on every major section (`.reveal` class +
-  `IntersectionObserver` in `main.js`), card hover-lift, growing weekly
-  bars, a pulsing face-lock scan ring that turns solid green on a match,
-  staggered check-in list entries, and `prefers-reduced-motion` support
-  throughout.
+Keep credentials, secret keys, and other private configuration outside the public repository.
 
-## Honest limitations (read before submitting this as a final project)
-- **Auth** is functional but minimal — one hardcoded default admin, no
-  "forgot password" or registration flow. Fine for a solo-admin demo, not
-  production-grade multi-admin auth.
-- **LBPH recognition** is lightweight and dependency-free (why it's used
-  here), but less accurate than embedding-based recognition (e.g.
-  `face_recognition`/dlib, or a deep model like FaceNet/ArcFace). Capture
-  5+ samples per person under varied lighting for best results. Swapping
-  in a stronger model later only touches `recognition.py` — nothing else
-  in the app needs to change.
-- **Webcam access requires HTTPS or localhost** — browsers block camera
-  access on plain HTTP from a non-localhost address, so this needs to run
-  on `localhost` (as above) or behind HTTPS if you deploy it.
-- I was not able to test the live face-recognition path against a real
-  photo in the environment I built this in (no camera, no sample face
-  images available) — I tested every route, the database layer, and all
-  the error-handling paths (no face detected, no model trained yet,
-  malformed requests) directly, and the detection/recognition code itself
-  is the same logic already exercised in the earlier Streamlit build. Test
-  the actual camera flow on your machine before treating it as final.
+## Future Improvements
+
+Possible future enhancements include:
+
+* Multi-camera support
+* Cloud deployment
+* Mobile application
+* Advanced attendance analytics
+* Email/SMS notifications
+* Improved anti-spoofing
+* GPU-accelerated recognition
+* Export attendance reports
+* Admin analytics dashboard
+* Automatic absence notifications
+
+## Author
+
+**Mahak Sunil Kamble**
+
+Computer Science & Engineering — Data Science
+
+## License
+
+This project is intended for educational, academic, and portfolio purposes.
