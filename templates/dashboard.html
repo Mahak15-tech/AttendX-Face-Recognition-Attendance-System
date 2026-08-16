@@ -1,0 +1,449 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard — AttendX{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="hero reveal">
+
+    <div>
+        <h1>
+            Attendance, <em>recognized</em><br>
+            the instant you arrive.
+        </h1>
+
+        <p>
+            AttendX watches the door so no one has to sign a sheet.
+            Walk up, get recognized, get marked present — in under a second.
+        </p>
+
+        <div class="hero-actions">
+            <a class="btn btn-primary" href="{{ url_for('scan.index') }}">
+                Open live scan
+            </a>
+
+            <a class="btn btn-ghost" href="{{ url_for('logs.index') }}">
+                View today's log
+            </a>
+        </div>
+    </div>
+
+    <div class="hero-visual">
+        <div class="ring"></div>
+
+        <div class="tag">
+            <span class="dot"></span>
+            face confirmed
+        </div>
+    </div>
+
+</section>
+
+
+<!-- TODAY'S ATTENDANCE -->
+<section class="dashboard-section">
+
+    <div class="panel-head">
+        <h2>Today's Attendance</h2>
+    </div>
+
+    <div class="stats-row">
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Present today</div>
+            <div class="value">{{ present }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Absent</div>
+            <div class="value accent">{{ absent }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Late arrivals</div>
+            <div class="value accent">{{ late }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Total enrolled</div>
+            <div class="value">{{ total }}</div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DATASET -->
+<section class="dashboard-section">
+
+    <div class="panel-head">
+        <h2>Attendance Dataset</h2>
+    </div>
+
+    <div class="stats-row">
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Dataset records</div>
+            <div class="value">{{ dataset_total }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Present records</div>
+            <div class="value">{{ dataset_present }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Absent records</div>
+            <div class="value accent">{{ dataset_absent }}</div>
+        </div>
+
+        <div class="card stat-card reveal hover-lift">
+            <div class="label">Attendance rate</div>
+            <div class="value">{{ dataset_attendance_rate }}%</div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- AI MODEL + BEHAVIOUR -->
+<section class="split dashboard-section">
+
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>AI Attendance Model</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <div class="label">
+                Random Forest accuracy
+            </div>
+
+            <div class="value">
+                {{ model_accuracy }}%
+            </div>
+
+            <p class="dashboard-description">
+                Trained using the AttendX attendance dataset.
+            </p>
+
+        </div>
+
+    </div>
+
+
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>Student Behaviour</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <div class="behaviour-grid">
+
+                <div>
+                    <div class="label">Study hours</div>
+                    <div class="value">{{ avg_study_hours }}</div>
+                    <small>hrs/day</small>
+                </div>
+
+                <div>
+                    <div class="label">Sleep hours</div>
+                    <div class="value">{{ avg_sleep_hours }}</div>
+                    <small>hrs/day</small>
+                </div>
+
+                <div>
+                    <div class="label">Travel time</div>
+                    <div class="value">{{ avg_travel_time }}</div>
+                    <small>min</small>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- COURSE + YEAR -->
+<section class="split dashboard-section">
+
+    <!-- COURSE -->
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>Course-wise Attendance</h3>
+        </div>
+
+        <div class="panel-body">
+
+            {% if course_stats %}
+
+                {% for item in course_stats %}
+
+                    <div class="analytics-item">
+
+                        <div class="analytics-header">
+                            <span>{{ item.name }}</span>
+                            <strong>{{ item.rate }}%</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                data-rate="{{ item.rate }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="dashboard-description">
+                    No course data available.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+
+    <!-- YEAR -->
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>Year-wise Attendance</h3>
+        </div>
+
+        <div class="panel-body">
+
+            {% if year_stats %}
+
+                {% for item in year_stats %}
+
+                    <div class="analytics-item">
+
+                        <div class="analytics-header">
+                            <span>Year {{ item.name }}</span>
+                            <strong>{{ item.rate }}%</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                data-rate="{{ item.rate }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="dashboard-description">
+                    No year data available.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- GENDER -->
+<section class="card reveal dashboard-section">
+
+    <div class="panel-head">
+        <h3>Gender-wise Attendance</h3>
+    </div>
+
+    <div class="panel-body">
+
+        {% if gender_stats %}
+
+            <div class="gender-grid">
+
+                {% for item in gender_stats %}
+
+                    <div class="gender-card">
+
+                        <div class="label">
+                            {{ item.name }}
+                        </div>
+
+                        <div class="value">
+                            {{ item.rate }}%
+                        </div>
+
+                        <div class="progress-track">
+                            <div
+                                class="progress-fill"
+                                data-rate="{{ item.rate }}">
+                            </div>
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <p class="dashboard-description">
+                No gender data available.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- WEEK + RECENT ACTIVITY -->
+<section class="split dashboard-section">
+
+    <!-- WEEK -->
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>This week</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <div class="bars">
+
+                {% for w in week_counts %}
+
+                    <div class="bar-col">
+
+                        <div
+                            class="bar"
+                            data-height="{{ w.pct }}">
+                        </div>
+
+                        <div class="day">
+                            {{ w.day }}
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECENT ACTIVITY -->
+    <div class="card reveal">
+
+        <div class="panel-head">
+            <h3>Recent activity</h3>
+        </div>
+
+        <div class="panel-body">
+
+            <div class="activity-list">
+
+                {% if recent %}
+
+                    {% for r in recent %}
+
+                        <div class="activity-item">
+
+                            <div class="a-avatar"></div>
+
+                            <div>
+                                <div class="a-name">
+                                    {{ r.person.name }}
+                                </div>
+
+                                <div class="a-time">
+                                    {{ r.time.strftime('%H:%M') }}
+                                </div>
+                            </div>
+
+                            <div class="badge">
+                                {{ r.status }}
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <p class="dashboard-description">
+                        No check-ins yet — try Live scan.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- DASHBOARD SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    /* Progress bars */
+    document.querySelectorAll(".progress-fill").forEach(function (bar) {
+
+        let rate = parseFloat(bar.dataset.rate);
+
+        if (isNaN(rate)) {
+            rate = 0;
+        }
+
+        rate = Math.max(0, Math.min(100, rate));
+
+        bar.style.width = rate + "%";
+    });
+
+
+    /* Weekly bars */
+    document.querySelectorAll(".bar[data-height]").forEach(function (bar) {
+
+        let height = parseFloat(bar.dataset.height);
+
+        if (isNaN(height)) {
+            height = 4;
+        }
+
+        height = Math.max(4, Math.min(100, height));
+
+        bar.style.height = height + "%";
+    });
+
+});
+</script>
+
+{% endblock %}

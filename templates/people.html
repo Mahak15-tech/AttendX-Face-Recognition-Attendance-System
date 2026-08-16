@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}People — AttendX{% endblock %}
+{% block content %}
+<h2 class="section-title reveal">People</h2>
+
+<div class="people-grid" id="people-grid">
+  {% for item in people %}
+  <div class="card person-card reveal hover-lift">
+    <div class="a-avatar"></div>
+    <div class="p-name">{{ item.person.name }}</div>
+    <div class="p-role">{{ item.person.department }}</div>
+    <div class="p-meta">{{ item.person.id }} · {{ item.samples }} samples</div>
+    <form method="POST" action="{{ url_for('people.delete', person_id=item.person.id) }}" style="margin-top:10px;"
+          onsubmit="return confirm('Remove {{ item.person.name }}? This deletes their face data too.');">
+      <button type="submit" class="btn btn-danger btn-sm" style="width:100%;">Remove</button>
+    </form>
+  </div>
+  {% else %}
+  <p style="color:var(--slate); font-size:13px;">No one enrolled yet — add someone below.</p>
+  {% endfor %}
+</div>
+
+<div style="height:24px;"></div>
+
+<div class="card enroll-card reveal">
+  <div class="panel-head" style="padding:0 0 16px;"><h3>Enroll new person</h3></div>
+
+  <div class="field">
+    <label for="enroll-id">ID</label>
+    <input id="enroll-id" placeholder="CS2027-041">
+  </div>
+  <div class="field">
+    <label for="enroll-name">Name</label>
+    <input id="enroll-name" placeholder="Full name">
+  </div>
+  <div class="field">
+    <label for="enroll-dept">Department</label>
+    <input id="enroll-dept" placeholder="Data Science">
+  </div>
+
+  <div class="cam-frame" id="enroll-cam-frame" style="aspect-ratio:16/9; margin-bottom:12px;">
+    <div class="cam-placeholder" id="enroll-cam-placeholder">
+      <div>Camera is off</div>
+      <div style="font-size:12px; opacity:0.7;">Start the camera, then capture 2–3 angles</div>
+    </div>
+    <video id="enroll-video" autoplay muted playsinline style="display:none;"></video>
+    <canvas id="enroll-canvas" style="display:none;"></canvas>
+    <div class="cam-controls">
+      <button class="btn btn-ghost btn-sm" id="enroll-cam-toggle" style="flex:1;">Start camera</button>
+      <button class="btn btn-primary btn-sm" id="enroll-capture" style="flex:1;" disabled>Add sample</button>
+    </div>
+  </div>
+
+  <div class="enroll-samples" id="enroll-samples"></div>
+
+  <div id="enroll-message" style="font-size:13px; color:var(--slate); margin-bottom:12px;"></div>
+
+  <button class="btn btn-primary" id="enroll-save" style="width:100%;">Save enrollment</button>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/enroll.js') }}"></script>
+{% endblock %}

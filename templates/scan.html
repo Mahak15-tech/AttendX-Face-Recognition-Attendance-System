@@ -1,0 +1,302 @@
+{% extends "base.html" %}
+
+{% block title %}Live scan — AttendX{% endblock %}
+
+{% block content %}
+
+<h2 class="section-title reveal">Live scan</h2>
+
+<div class="scan-grid">
+
+    <!-- ==============================
+         LEFT: CAMERA + RESULT
+    =============================== -->
+
+    <div class="reveal">
+
+        <div class="cam-frame" id="cam-frame">
+
+            <!-- Camera placeholder -->
+            <div class="cam-placeholder" id="cam-placeholder">
+
+                <div>Camera is off</div>
+
+                <div style="font-size:12px; opacity:0.7;">
+                    Start the camera to begin recognizing faces
+                </div>
+
+            </div>
+
+
+            <!-- COMPUTER CAMERA -->
+
+            <video
+                id="cam-video"
+                autoplay
+                muted
+                playsinline
+                style="
+                    display:none;
+                    width:100%;
+                    height:100%;
+                    object-fit:cover;
+                ">
+            </video>
+
+
+            <!-- PHONE / IP CAMERA -->
+
+            <img
+                id="ip-camera"
+                src=""
+                alt="IP Camera"
+                style="
+                    display:none;
+                    position:absolute;
+                    inset:0;
+                    width:100%;
+                    height:100%;
+                    object-fit:cover;
+                ">
+
+
+            <!-- Hidden canvas used for recognition -->
+
+            <canvas
+                id="cam-canvas"
+                style="display:none;">
+            </canvas>
+
+
+            <!-- ORIGINAL SCAN RING -->
+
+            <div
+                class="scan-ring"
+                id="scan-ring">
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div
+                class="status-pill ready"
+                id="status-pill">
+
+                <span class="pulse-dot"></span>
+
+                <span id="status-text">
+                    Ready
+                </span>
+
+            </div>
+
+
+            <!-- CAMERA BUTTON -->
+
+            <div class="cam-controls">
+
+                <button
+                    class="btn btn-primary btn-sm"
+                    id="scan-toggle"
+                    style="flex:1;">
+
+                    Start camera
+
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==============================
+             CAMERA SELECTOR
+        =============================== -->
+
+        <div
+            class="camera-selector"
+            style="
+                margin-top:14px;
+                display:flex;
+                gap:18px;
+                align-items:center;
+                font-size:13px;
+            ">
+
+            <label>
+                <input
+                    type="radio"
+                    name="camera"
+                    value="webcam"
+                    checked>
+
+                Computer Camera
+            </label>
+
+
+            <label>
+                <input
+                    type="radio"
+                    name="camera"
+                    value="ip">
+
+                Phone / IP Camera
+            </label>
+
+        </div>
+
+
+        <!-- ==============================
+             RECOGNITION RESULT
+        =============================== -->
+
+        <div
+            class="card result-card"
+            id="result-card">
+
+            <div class="result-head">
+
+                <div
+                    class="a-avatar"
+                    id="result-avatar">
+                </div>
+
+                <div>
+
+                    <div
+                        class="result-name"
+                        id="result-name">
+                        —
+                    </div>
+
+                    <div
+                        class="result-role"
+                        id="result-role">
+                        —
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-rows">
+
+                <div>
+                    id
+                    <b id="result-id">—</b>
+                </div>
+
+                <div>
+                    time
+                    <b id="result-time">—</b>
+                </div>
+
+                <div>
+                    confidence
+                    <b id="result-conf">—</b>
+                </div>
+
+                <div>
+                    status
+                    <b
+                        id="result-status"
+                        style="color:#2c7a51;">
+                        —
+                    </b>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ==============================
+         RIGHT: TODAY'S ATTENDANCE
+    =============================== -->
+
+    <div class="card reveal">
+
+        <div class="panel-head">
+
+            <h3>
+                Checked in today
+            </h3>
+
+        </div>
+
+
+        <div class="panel-body">
+
+            <div
+                class="today-list"
+                id="today-list">
+
+                {% for r in today_logs %}
+
+                <div
+                    class="today-row"
+                    data-name="{{ r.person.name }}"
+                    data-delay="{{ loop.index0 * 60 }}">
+
+                    <div class="a-avatar"></div>
+
+                    <div>
+                        {{ r.person.name }}
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <div
+                    style="
+                        font-size:13px;
+                        color:var(--slate);
+                    "
+                    id="today-empty">
+
+                    No check-ins yet.
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/scan.js') }}"></script>
+
+<script>
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function () {
+
+        document
+            .querySelectorAll(".today-row[data-delay]")
+            .forEach(function (row) {
+
+                row.style.animationDelay =
+                    row.dataset.delay + "ms";
+
+            });
+
+    }
+);
+
+</script>
+
+{% endblock %}

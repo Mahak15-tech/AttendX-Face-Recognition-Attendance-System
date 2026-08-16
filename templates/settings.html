@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Settings — AttendX{% endblock %}
+{% block content %}
+<h2 class="section-title reveal">Settings</h2>
+
+<form method="POST">
+<div class="settings-grid">
+  <div class="card panel-body reveal" style="padding-top:20px;">
+    <div class="settings-row">
+      <div>
+        <div class="s-label">Recognition sensitivity</div>
+        <div class="s-desc">Higher values require a closer match, reducing false positives.</div>
+      </div>
+    </div>
+    <input type="range" name="sensitivity" min="0" max="100" value="{{ settings.sensitivity }}">
+
+    <div class="settings-row" style="margin-top:6px;">
+      <div><div class="s-label">Late after</div><div class="s-desc">24h time, e.g. 09:15</div></div>
+      <input type="time" name="late_cutoff" value="{{ settings.late_cutoff }}" style="width:110px;">
+    </div>
+    <div class="settings-row">
+      <div><div class="s-label">Play sound on match</div><div class="s-desc">Audible confirmation at the scan station.</div></div>
+      <input type="checkbox" class="toggle" name="sound_on_match" {{ 'checked' if settings.sound_on_match }}>
+    </div>
+  </div>
+
+  <div class="card panel-body reveal" style="padding-top:20px;">
+    <div class="settings-row">
+      <div><div class="s-label">Camera source</div><div class="s-desc">Default device used for live scan.</div></div>
+    </div>
+    <select name="camera_source" style="width:100%; margin-top:8px; padding:10px 12px; border-radius:10px; border:1px solid var(--pale); background:rgba(255,255,255,0.8); font-size:13px; color:var(--navy);">
+      <option {{ 'selected' if settings.camera_source == 'Built-in webcam' }}>Built-in webcam</option>
+      <option {{ 'selected' if settings.camera_source == 'Entrance camera — Gate 1' }}>Entrance camera — Gate 1</option>
+    </select>
+    <div class="settings-row" style="margin-top:6px;">
+      <div><div class="s-label">Weekly summary email</div><div class="s-desc">Sent to admins every Monday.</div></div>
+      <input type="checkbox" class="toggle" name="weekly_email" {{ 'checked' if settings.weekly_email }}>
+    </div>
+  </div>
+</div>
+
+<button type="submit" class="btn btn-primary reveal" style="margin-top:20px;">Save settings</button>
+</form>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Logs — AttendX{% endblock %}
+{% block content %}
+<h2 class="section-title reveal">Attendance logs</h2>
+
+<form method="GET" class="filters reveal">
+  <select name="department" onchange="this.form.submit()">
+    <option value="all" {{ 'selected' if selected_department == 'all' }}>All departments</option>
+    {% for d in departments %}
+    <option value="{{ d }}" {{ 'selected' if selected_department == d }}>{{ d }}</option>
+    {% endfor %}
+  </select>
+  <select name="status" onchange="this.form.submit()">
+    <option value="all" {{ 'selected' if selected_status == 'all' }}>All statuses</option>
+    <option value="Present" {{ 'selected' if selected_status == 'Present' }}>Present</option>
+    <option value="Late" {{ 'selected' if selected_status == 'Late' }}>Late</option>
+  </select>
+  <input type="date" name="start" value="{{ request.args.get('start', '') }}" onchange="this.form.submit()">
+  <input type="date" name="end" value="{{ request.args.get('end', '') }}" onchange="this.form.submit()">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('logs.export', **request.args) }}">Export CSV</a>
+</form>
+
+<div class="card reveal">
+  <div class="panel-body" style="padding-top:20px;">
+    <table class="logs">
+      <thead>
+        <tr><th>Name</th><th>ID</th><th>Department</th><th>Date</th><th>Time</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>{{ r.person.name }}</td>
+          <td style="font-family:var(--font-mono); color:var(--slate);">{{ r.person.id }}</td>
+          <td>{{ r.person.department }}</td>
+          <td style="font-family:var(--font-mono);">{{ r.date }}</td>
+          <td style="font-family:var(--font-mono);">{{ r.time.strftime('%H:%M') }}</td>
+          <td><span class="badge {{ 'late' if r.status == 'Late' }}">{{ r.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="color:var(--slate);">No matching records.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
